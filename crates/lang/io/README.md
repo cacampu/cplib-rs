@@ -2,6 +2,7 @@
 
 トークン入力、独自型の読み取り、共通出力バッファをまとめた競プロ用 I/O。
 proconio 風の宣言形式に加え、`input!(型)` を値を返す式として使える。
+`input!`・`outln!`・`debug!` は宣言マクロで、バンドル後のコードにも呼び出しが残る。
 
 ```rust
 use io::{input, outln};
@@ -134,9 +135,10 @@ outln!("{:.2}", 1.234);           // 1.23: 従来の書式指定も使える
 io::flush();
 ```
 
-先頭が文字列リテラルの場合は標準の `format_args!` と同じ書式指定として扱う。
+先頭のリテラルは標準の `format_args!` と同じ書式指定として扱う。
 この形式で配列などを埋め込むときは `outln!("answer: {}", io::printable(&a))` と書く。
-文字列自体を値として出したい場合は `outln!(("{literal}"))` のように括弧で包める。
+数値や文字列のリテラルを値として出すときは `outln!((42))` や
+`outln!(("{literal}"))` のように括弧で包める。`outln!(-1)` と `outln!(true)` も書ける。
 `out!()` は何も出さず、`outln!()` は改行だけを出す。
 
 `separated(&a, separator)` は文字列や文字の区切りに対応し、中間の文字列を作らない。
@@ -153,13 +155,15 @@ io::flush();
 ```rust
 use io::{debug, separated};
 let a = vec![Some(1), None];
-debug!(a);                       // stderr に 1 -1 と改行
-debug!(separated(&a, ","));       // stderr に 1,-1 と改行
+debug!(a);                       // stderr に a: 1 -1 と改行
+debug!(separated(&a, ","));       // stderr に separated(&a, ","): 1,-1 と改行
 debug!("a={a:?}");               // 標準の書式指定
 io::debug(&a);                   // 関数版も同じ Printable の形式
 ```
 
-`debug!` は `Printable` の出力形式を優先し、`Debug` だけを実装した型には `{:?}` を使う。
+`debug!(v)` は `v: 値`、`debug!(v, n)` は `v: 値, n: 値` と表示する。
+`debug!` は `DebugPrintable`、`Printable`、標準の `Debug` の順に表示形式を選ぶ。
+`Vector` は `DebugPrintable` を実装しているので、たとえば `debug!(v)` は `v: (3, 4)` と表示する。
 たとえば `#[derive(Debug)]` を付けた独自型の `Vec` も `debug!(v)` で出力できる。
 実行プロセスに `CP_LOCAL=1` が設定されていると出力する。
 デバッグ出力だけ有効にする場合は `CPLIB_DEBUG=1` を使う。

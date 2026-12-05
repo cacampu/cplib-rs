@@ -134,7 +134,11 @@ fn printable_output_and_debug_share_formats_without_moving_values() {
         );
         let mut expected_stderr = String::new();
         if debug_enabled {
-            expected_stderr.push_str("3 -1 1\n3;-1;1\nx=1.2\n[Left, Right]\n3\n-1\n1\n99\n");
+            expected_stderr.push_str(
+                "values: 3 -1 1\nseparated(&values, \";\"): 3;-1;1\n\
+                 x=1.2\ndirections: [Left, Right]\noffset: (4, 5), values.len(): 3\n3\n-1\n1\n\
+                 { evaluations += 1; Some(99) }: 99\n",
+            );
         }
         if local {
             expected_stderr.push_str("local check\n");

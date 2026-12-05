@@ -67,7 +67,7 @@ impl RuntimeReadable for Many {
 
 #[test]
 fn custom_types_and_runtime_readers() {
-    let mut source = Scanner::new("1 2 3 4 5 6 7 8");
+    let mut source = Scanner::new("1 2 3 4 5 6 7 8 9 10");
     input! { from &mut source, pairs: [Pair; 2], more: with Many(1) }
     assert_eq!(
         (pairs[0].0, pairs[0].1, pairs[1].0, pairs[1].1),
@@ -76,6 +76,8 @@ fn custom_types_and_runtime_readers() {
     assert_eq!((more[0].0, more[0].1), (5, 6));
     let last = input!(from &mut source, with Many(1));
     assert_eq!((last[0].0, last[0].1), (7, 8));
+    input! { from &mut source, self::Pair(left, right): Pair }
+    assert_eq!((left, right), (9, 10));
 }
 
 #[test]

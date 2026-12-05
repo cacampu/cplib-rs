@@ -117,13 +117,42 @@ pub fn printable<T: Printable>(value: T) -> Printed<T> {
     Printed(value)
 }
 
-/// `debug!` から Printable と Debug を解決するためのラッパー。
+/// `debug!` 専用の表示形式。
+pub trait DebugPrintable {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result;
+}
+
+impl<T: DebugPrintable + ?Sized> DebugPrintable for &T {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        T::fmt_debug(self, f)
+    }
+}
+
+impl<T: DebugPrintable + ?Sized> DebugPrintable for &mut T {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        T::fmt_debug(self, f)
+    }
+}
+
+/// `debug!` から使用できる表示形式を解決するためのラッパー。
 #[doc(hidden)]
 pub struct DebugValue<'a, T: ?Sized>(pub &'a T);
+
+impl<T: DebugPrintable + ?Sized> Display for DebugValue<'_, T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt_debug(f)
+    }
+}
 
 #[doc(hidden)]
 pub trait DebugDisplay {
     fn as_debug_display(self) -> impl Display;
+}
+
+impl<T: DebugPrintable + ?Sized> DebugDisplay for &&&DebugValue<'_, T> {
+    fn as_debug_display(self) -> impl Display {
+        self
+    }
 }
 
 impl<T: Printable + ?Sized> DebugDisplay for &&DebugValue<'_, T> {

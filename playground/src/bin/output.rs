@@ -24,13 +24,14 @@ fn main() {
     cplib_lang_io::print_yes_no(false);
     outln!(option_or(&None::<usize>, "Impossible"));
 
-    outln!(42);
+    outln!((42));
     outln!(true);
     let x = 1.25;
     outln!("{x:.2}");
     outln!("{} / {:?}", separated(&values, ":"), [1, 2]);
     outln!(display(std::num::NonZeroUsize::new(7).unwrap()));
-    outln!(Vector::<_, 2>::new(4, 5));
+    let offset = Vector::<_, 2>::new(4, 5);
+    outln!(offset);
     outln!(vec![Mi::new(6), Mi::new(7)]);
     outln!(Grid::new(2, 2, Some(8)));
     out!();
@@ -49,6 +50,7 @@ fn main() {
     let directions = vec![Direction::Left, Direction::Right];
     debug!(directions);
     assert_eq!(directions.len(), 2);
+    debug!(offset, values.len());
     cplib_lang_io::debug(lines(&values));
     let mut evaluations = 0;
     debug!({

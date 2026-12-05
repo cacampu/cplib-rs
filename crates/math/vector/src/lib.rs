@@ -35,6 +35,19 @@ use std::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Vector<T, const N: usize = 2>(pub [T; N]);
 
+impl<T: io::Printable, const N: usize> io::DebugPrintable for Vector<T, N> {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("(")?;
+        for (i, value) in self.0.iter().enumerate() {
+            if i != 0 {
+                f.write_str(", ")?;
+            }
+            io::Printable::fmt(value, f)?;
+        }
+        f.write_str(")")
+    }
+}
+
 impl<T: io::Printable, const N: usize> io::Printable for Vector<T, N> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         io::Printable::fmt(&self.0, f)

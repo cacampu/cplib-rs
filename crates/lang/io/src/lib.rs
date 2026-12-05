@@ -12,14 +12,16 @@ use std::fmt;
 use std::io::{self as std_io, Write};
 
 mod input;
+mod input_macros;
 mod output;
+mod output_macros;
 mod printable;
 
 pub use input::{
     INPUT, InputBuffer, InputSource, LineSource, Readable, RuntimeReadable, Scanner, Source, read,
     stdin,
 };
-pub use multi_testcase::{debug, fastout, input, multi_testcase, out, outln, read_value};
+pub use multi_testcase::{fastout, multi_testcase};
 #[doc(hidden)]
 pub use output::debug_args as __debug_args;
 #[doc(hidden)]
@@ -32,8 +34,8 @@ pub use output::{FlushGuard, flush, flush_guard, is_local, print, println, run, 
 #[doc(hidden)]
 pub use printable::{DebugDisplay as __DebugDisplay, DebugValue as __DebugValue};
 pub use printable::{
-    DisplayValue, OptionOr, Printable, Printed, Separated, display, lines, option_or, printable,
-    separated,
+    DebugPrintable, DisplayValue, OptionOr, Printable, Printed, Separated, display, lines,
+    option_or, printable, separated,
 };
 
 pub mod marker;
