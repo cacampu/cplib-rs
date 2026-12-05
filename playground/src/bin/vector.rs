@@ -1,10 +1,13 @@
-use cplib_lang_io::{fastout, input, outln};
+use cplib_lang_io::{self as io, input, outln};
 use cplib_math_vector::Vector;
 
 type P = Vector<i64, 2>;
 
-#[fastout]
 fn main() {
+    io::run(solve);
+}
+
+fn solve() {
     input! {
         n: usize,
         a: [P; n],

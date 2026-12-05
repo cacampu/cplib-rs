@@ -35,6 +35,65 @@ pub struct AdjList<W = ()> {
 /// 重みなしグラフの別名。
 pub type UnweightedGraph = AdjList<()>;
 
+/// 無向木を指定した根から向けたもの。order は親が子より先に現れる順序。
+#[derive(Clone, Debug)]
+pub struct Tree {
+    pub children: Vec<Vec<usize>>,
+    /// 根の親は根自身。
+    pub parent: Vec<usize>,
+    pub order: Vec<usize>,
+}
+
+impl Tree {
+    /// 0-indexed の無向辺から根付き木を作る。不正な木では panic する。
+    ///
+    /// ```
+    /// use graph::Tree;
+    /// let tree = Tree::from_edges(4, [(0, 1), (1, 2), (1, 3)], 0);
+    /// assert_eq!(tree.order, [0, 1, 2, 3]);
+    /// assert_eq!(tree.children[1], [2, 3]);
+    /// // 木 DP は tree.order.iter().rev() で葉から処理できる。
+    /// ```
+    pub fn from_edges(
+        n: usize,
+        edges: impl IntoIterator<Item = (usize, usize)>,
+        root: usize,
+    ) -> Self {
+        assert!(root < n, "root out of bounds");
+        let mut adj = vec![Vec::new(); n];
+        let mut count = 0;
+        for (u, v) in edges {
+            assert!(u < n && v < n, "vertex out of bounds");
+            adj[u].push(v);
+            adj[v].push(u);
+            count += 1;
+        }
+        assert_eq!(count, n - 1, "a tree must have n-1 edges");
+        let mut parent = vec![usize::MAX; n];
+        parent[root] = root;
+        let mut children = vec![Vec::new(); n];
+        let mut order = vec![root];
+        let mut i = 0;
+        while i < order.len() {
+            let u = order[i];
+            for &v in &adj[u] {
+                if parent[v] == usize::MAX {
+                    parent[v] = u;
+                    children[u].push(v);
+                    order.push(v);
+                }
+            }
+            i += 1;
+        }
+        assert_eq!(order.len(), n, "tree must be connected");
+        Self {
+            children,
+            parent,
+            order,
+        }
+    }
+}
+
 impl<W: Copy> AdjList<W> {
     pub fn new(n: usize) -> Self {
         Self {

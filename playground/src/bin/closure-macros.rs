@@ -1,10 +1,13 @@
 //! 再帰・呼び出し時借用・インライン展開の使い分け。
-use cplib_lang_io::{fastout, outln};
+use cplib_lang_io::{self as io, outln};
 use cplib_lang_macros::{lazyfn, lazymac, recurfn};
 use cplib_search_binary_search::binary_search;
 
-#[fastout]
 fn main() {
+    io::run(solve);
+}
+
+fn solve() {
     let tree = [vec![1, 4], vec![2, 3], vec![], vec![], vec![5], vec![]];
     recurfn!(
         size = |sizes: &mut [usize], u: usize| -> usize {

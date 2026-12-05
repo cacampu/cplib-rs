@@ -1,14 +1,17 @@
 //! Printable・区切り指定・デバッグ出力と swap! の例。
 use cplib_graph_grid::Grid;
 use cplib_lang_io::{
-    debug, display, fastout, lines, local, option_or, out, outln, separated, yes_no,
+    self as io, debug, display, lines, local, option_or, out, outln, separated, yes_no,
 };
 use cplib_lang_macros::swap;
 use cplib_math_modint::ModInt998244353 as Mi;
 use cplib_math_vector::Vector;
 
-#[fastout]
 fn main() {
+    io::run(solve);
+}
+
+fn solve() {
     let (mut a, mut b) = (1, 2);
     swap!(a, b);
     outln!(a, b);

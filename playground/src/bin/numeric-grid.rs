@@ -1,9 +1,8 @@
 use cplib_graph_grid::Grid;
-use cplib_lang_io::{INPUT, fastout, input, outln};
+use cplib_lang_io::{self as io, INPUT, input, outln};
 
-#[fastout]
 fn main() {
-    solve();
+    io::run(solve);
 }
 
 fn solve() {

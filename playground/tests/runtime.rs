@@ -43,7 +43,7 @@ fn global_input_expression_and_flush_on_return() {
 }
 
 #[test]
-fn testcase_count_can_share_a_line_and_early_return_is_per_case() {
+fn run_cases_reads_shared_input_and_early_return_is_per_case() {
     assert_eq!(
         run(env!("CARGO_BIN_EXE_multi-testcase"), "3 2 ab 2 ba 4 aaaa"),
         "Yes\nNo\nYes\n"

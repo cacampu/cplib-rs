@@ -2,10 +2,13 @@ use std::collections::VecDeque;
 
 use cplib_graph_grid::Grid;
 use cplib_lang_io::marker::Usize1;
-use cplib_lang_io::{INPUT, fastout, input, outln};
+use cplib_lang_io::{self as io, INPUT, input, outln};
 
-#[fastout]
 fn main() {
+    io::run(solve);
+}
+
+fn solve() {
     input! {
         h: usize, w: usize,
         start: (Usize1, Usize1),

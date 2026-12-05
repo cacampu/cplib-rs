@@ -27,8 +27,3 @@ hld = { path = "crates/graph/hld" }
 scc = { path = "crates/graph/scc" }
 beam = { path = "crates/heuristic/beam" }
 io = { path = "crates/lang/io" }
-multi-testcase = { path = "crates/lang/multi-testcase" }
-
-syn = { version = "2.0", features = ["full"] }
-quote = "1.0"
-proc-macro2 = "1.0"

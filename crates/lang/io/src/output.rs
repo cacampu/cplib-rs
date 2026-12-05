@@ -10,7 +10,7 @@ static BUFFERING_SCOPES: AtomicUsize = AtomicUsize::new(0);
 /// 関数の実行中は出力をバッファリングし、最後の実行スコープを抜けるときに flush する。
 /// 標準入力の補充前にも自動で flush するので、対話問題でも同じ入口を使える。
 pub fn run<R>(solve: impl FnOnce() -> R) -> R {
-    let _guard = FlushGuard::new(false);
+    let _guard = FlushGuard::new();
     solve()
 }
 
@@ -94,28 +94,18 @@ pub fn debug_enabled() -> bool {
     is_local() || *DEBUG
 }
 
-/// スコープ終了時に共通の出力バッファを flush するガード。
-/// `#[fastout]` はこれを自動で作る。
-#[must_use = "bind this guard to keep it alive until the end of the scope"]
-pub struct FlushGuard {
-    flush_at_scope_end: bool,
-}
-
-pub fn flush_guard() -> FlushGuard {
-    FlushGuard::new(true)
-}
+struct FlushGuard;
 
 impl FlushGuard {
-    fn new(flush_at_scope_end: bool) -> Self {
+    fn new() -> Self {
         BUFFERING_SCOPES.fetch_add(1, Ordering::Relaxed);
-        Self { flush_at_scope_end }
+        Self
     }
 }
 
 impl Drop for FlushGuard {
     fn drop(&mut self) {
-        let last_scope = BUFFERING_SCOPES.fetch_sub(1, Ordering::Relaxed) == 1;
-        if !last_scope && !self.flush_at_scope_end {
+        if BUFFERING_SCOPES.fetch_sub(1, Ordering::Relaxed) != 1 {
             return;
         }
         if std::thread::panicking() {

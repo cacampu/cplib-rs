@@ -1,10 +1,9 @@
 //! 複数ケース・solve・ヘルパー関数から同じ入力バッファを使う例。
 use cplib_graph_grid::Grid;
-use cplib_lang_io::{INPUT, input, multi_testcase, outln};
+use cplib_lang_io::{self as io, INPUT, input, outln};
 
-#[multi_testcase]
 fn main() {
-    solve();
+    io::run_cases(solve);
 }
 
 fn solve() {

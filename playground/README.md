@@ -3,8 +3,10 @@
 このパッケージはワークスペース内の cplib に `path` で依存する。
 ライブラリを編集したら、そのままビルド・サンプルテスト・提出用コードの生成に反映される。
 GitHub への push、依存更新ワークフロー、`cargo update` は不要。
-AtCoder と同じ `indexmap = "=2.11.0"` も依存に含め、入出力マクロの間接依存と
-衝突しないことをビルド時に検証する。
+
+cargo-equip は、`path` 依存で取り込んだ cplib の出典 URL を生成コードの注記に載せる。
+URL は各クレートがワークスペースの `repository` から継承する。
+提出で公開済みコードの出典として使う場合は、実際に取り込む版を事前に公開しておく。
 
 ## 用意した例
 
@@ -13,11 +15,11 @@ AtCoder と同じ `indexmap = "=2.11.0"` も依存に含め、入出力マクロ
 | `vector` | [ABC234 B](https://atcoder.jp/contests/abc234/tasks/abc234_b) | `type P = Vector<i64, 2>` と `a: [P; n]` |
 | `grid` | [ABC007 C](https://atcoder.jp/contests/abc007/tasks/abc007_3) | `Grid::read_bytes(h, w, &INPUT)`、近傍を走査しながら距離を更新 |
 | `numeric-grid` | [ABC356 B](https://atcoder.jp/contests/abc356/tasks/abc356_b) | 別関数から `Grid::read(h, w, &INPUT)`、`all_pos()` |
-| `multi-testcase` | [ARC163 A](https://atcoder.jp/contests/arc163/tasks/arc163_a) | ケース数を共通入力から読む属性、ケースごとの `return`、別関数からの出力 |
+| `multi-testcase` | [ARC163 A](https://atcoder.jp/contests/arc163/tasks/arc163_a) | `io::run_cases(solve)`、ケースごとの `return`、別関数からの出力 |
 
 これらは `cargo compete add` で追加し、公開サンプルを保存したもの。
 `src/main.rs` は問題に紐づかない試行用、`src/bin/io-runtime.rs` は出力共有の例。
-`src/bin/shared-input.rs` は `#[multi_testcase]` → `solve()` → グリッド読み取り関数へ
+`src/bin/shared-input.rs` は `io::run_cases(solve)` → `solve()` → グリッド読み取り関数へ
 処理を分けても `&INPUT` で同じバッファを使う例。入力元を引数に渡し回す必要はない。
 `src/bin/closure-macros.rs` は `recurfn!` / `lazyfn!` / `lazymac!` と二分探索・I/O の組合せ。
 `cargo run -p cplib-playground --bin closure-macros` で実行し、`just bundle closure-macros` で単一ファイル化できる。
@@ -64,16 +66,9 @@ cargo add --rename cplib-math-fps --path ../crates/math/fps
 
 `just bundle ALIAS` はローカルの変更を含む単一ファイルを `target/ALIAS-bundled.rs` に作る。
 cargo-equip がコードをまとめ、生成コードをコンパイルしてから保存する。
-インストール済みの cargo-equip はプロシージャルマクロの展開プロセスに Cargo の環境変数を
-渡さないため、バンドル時に `CARGO_MANIFEST_DIR` を設定する。
 `[submit]` のラッパーは `bin_name` を受け取り、`cargo metadata` で対象の
 `Cargo.toml` を特定する。
-入出力マクロの依存名解決も、まとめた後のクレート参照も実際の生成・コンパイルで検証する。
-
-現在インストールされている cargo-equip では、手続きマクロを通る文字列リテラルの
-`\n` などが二重にエスケープされる場合がある。今回の `outln!` の改行は実行時に付けるため
-影響しないが、`#[fastout]` などの本体にエスケープを含むリテラルを直接書く場合は、
-生成コードの実行結果も確認すること。
+提出用コードにも `io::run`、`io::run_cases`、`input!`、`outln!` の呼び出しが残る。
 
 提出するときは `playground` 内で `cargo compete submit ALIAS`。
 この設定でも最新のローカル実装を bundle する。サンプルの確認と提出は別の操作。

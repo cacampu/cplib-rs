@@ -5,6 +5,7 @@
 //! 共有の標準入力は `pub static INPUT`。`Grid::read(h, w, &INPUT)` などへ直接渡せる。
 //! 標準入力の補充前に共有出力を flush する。対話問題でも `outln!` と `input!` を使える。
 //! `io::run(solve)` は共通出力をまとめ、スコープ終了時に flush する。
+//! `io::run_cases(solve)` は標準入力の先頭からケース数を読み、全ケースの出力をまとめる。
 
 extern crate self as io;
 
@@ -21,7 +22,6 @@ pub use input::{
     INPUT, InputBuffer, InputSource, LineSource, Readable, RuntimeReadable, Scanner, Source, read,
     stdin,
 };
-pub use multi_testcase::{fastout, multi_testcase};
 #[doc(hidden)]
 pub use output::debug_args as __debug_args;
 #[doc(hidden)]
@@ -30,7 +30,7 @@ pub use output::debug_enabled as __debug_enabled;
 pub use output::print_args as __print_args;
 #[doc(hidden)]
 pub use output::print_args_ln as __print_args_ln;
-pub use output::{FlushGuard, flush, flush_guard, is_local, print, println, run, stdout};
+pub use output::{flush, is_local, print, println, run, stdout};
 #[doc(hidden)]
 pub use printable::{DebugDisplay as __DebugDisplay, DebugValue as __DebugValue};
 pub use printable::{
@@ -39,6 +39,16 @@ pub use printable::{
 };
 
 pub mod marker;
+
+/// 標準入力の先頭からケース数を読み、全ケースを一つの出力スコープで処理する。
+pub fn run_cases(mut solve: impl FnMut()) {
+    run(|| {
+        let cases = read::<usize>();
+        for _ in 0..cases {
+            solve();
+        }
+    });
+}
 
 /// 実行時の環境変数 `CP_LOCAL=1` があるときだけブロックを実行する。
 #[macro_export]

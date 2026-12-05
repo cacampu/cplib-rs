@@ -1,11 +1,10 @@
 use cplib_lang_io::marker::Bytes;
-use cplib_lang_io::{self as io, input, multi_testcase, outln};
+use cplib_lang_io::{self as io, input, outln};
 
 fn main() {
-    io::run(solve);
+    io::run_cases(solve);
 }
 
-#[multi_testcase]
 fn solve() {
     let n = input!(usize);
     let s = input!(Bytes);

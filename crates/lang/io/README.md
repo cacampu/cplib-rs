@@ -190,18 +190,19 @@ local! {
 `out!` / `outln!` と `io::print` / `io::println` は、ヘルパー関数・クロージャを
 含むすべての呼び出し元で同じ `BufWriter` を共有する。`io::run(solve)` の中では
 出力をまとめ、最後のバッファリングスコープを抜けるときに flush する。スコープ外では
-呼び出しごとに flush する。`#[fastout]` は付けた関数を抜ける時点で flush する。
+呼び出しごとに flush する。
 入力待ち以外のタイミングで送信したい場合や、`std::process::exit` の前には `io::flush()` を呼ぶ。
 `io::stdout()` で直接ライターを借りる場合は、標準入力や出力の前にガードを解放する。
 
+## 複数のテストケース
+
 ```rust
-use io::{input, multi_testcase, outln};
+use io::{input, outln};
 
 fn main() {
-    io::run(solve);
+    io::run_cases(solve);
 }
 
-#[multi_testcase]
 fn solve() {
     let n = input!(usize);
     if n == 0 {
@@ -213,10 +214,6 @@ fn solve() {
 }
 ```
 
-`#[multi_testcase]` は先頭のケース数も同じスキャナから読むため、ケース数の後の改行は必須ではない。
-返り値が `()` の通常の関数に使い、全ケースで一つのバッファを共有する。
-単独で呼べば全ケース終了時に flush し、外側に `io::run` があればそのスコープまで出力をまとめる。
-以前の `multi-testcase` クレートからも属性を引き続き import できるが、実行時には `io` の依存が必要。
-
-Cargo.toml で `io` を `cplib-lang-io` などへ改名した場合も、手続きマクロは `proc-macro-crate` で
-依存名を解決する。属性では `#[multi_testcase(crate = cplib_io)]` のような明示指定も使える。
+`io::run_cases` は先頭のケース数を共通入力から読むため、ケース数の後に同じ行で
+ケースの入力が続く形式も扱える。引数には `FnMut()` を渡せる。
+全ケースを一つの出力スコープで実行する。対話時など、標準入力を補充する直前にも自動で flush する。
