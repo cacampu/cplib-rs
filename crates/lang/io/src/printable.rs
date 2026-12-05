@@ -6,6 +6,37 @@ pub trait Printable {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result;
 }
 
+/// `debug!` 専用の表示形式。
+pub trait DebugPrintable {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result;
+
+    /// 配列の要素として表示するとき、行として扱うかを返す。
+    #[doc(hidden)]
+    fn is_debug_row(&self) -> bool {
+        false
+    }
+}
+
+impl<T: DebugPrintable + ?Sized> DebugPrintable for &T {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        T::fmt_debug(self, f)
+    }
+
+    fn is_debug_row(&self) -> bool {
+        T::is_debug_row(self)
+    }
+}
+
+impl<T: DebugPrintable + ?Sized> DebugPrintable for &mut T {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        T::fmt_debug(self, f)
+    }
+
+    fn is_debug_row(&self) -> bool {
+        T::is_debug_row(self)
+    }
+}
+
 impl<T: Printable + ?Sized> Printable for &T {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         T::fmt(self, f)
@@ -23,6 +54,11 @@ macro_rules! scalar {
         impl Printable for $t {
             fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 Display::fmt(self, f)
+            }
+        }
+        impl DebugPrintable for $t {
+            fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                Printable::fmt(self, f)
             }
         }
     )*};
@@ -73,10 +109,61 @@ impl<T: Printable, const N: usize> Printable for [T; N] {
     }
 }
 
+impl<T: DebugPrintable> DebugPrintable for [T] {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let separator = if self.iter().all(DebugPrintable::is_debug_row) {
+            "\n"
+        } else {
+            ", "
+        };
+        f.write_str("[")?;
+        for (i, value) in self.iter().enumerate() {
+            if i != 0 {
+                f.write_str(separator)?;
+            }
+            value.fmt_debug(f)?;
+        }
+        f.write_str("]")
+    }
+
+    fn is_debug_row(&self) -> bool {
+        true
+    }
+}
+
+impl<T: DebugPrintable> DebugPrintable for Vec<T> {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.as_slice().fmt_debug(f)
+    }
+
+    fn is_debug_row(&self) -> bool {
+        true
+    }
+}
+
+impl<T: DebugPrintable, const N: usize> DebugPrintable for [T; N] {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.as_slice().fmt_debug(f)
+    }
+
+    fn is_debug_row(&self) -> bool {
+        true
+    }
+}
+
 impl<T: Printable> Printable for Option<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Some(value) => Printable::fmt(value, f),
+            None => f.write_str("-1"),
+        }
+    }
+}
+
+impl<T: DebugPrintable> DebugPrintable for Option<T> {
+    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Some(value) => value.fmt_debug(f),
             None => f.write_str("-1"),
         }
     }
@@ -115,23 +202,6 @@ pub struct Printed<T>(T);
 
 pub fn printable<T: Printable>(value: T) -> Printed<T> {
     Printed(value)
-}
-
-/// `debug!` 専用の表示形式。
-pub trait DebugPrintable {
-    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result;
-}
-
-impl<T: DebugPrintable + ?Sized> DebugPrintable for &T {
-    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        T::fmt_debug(self, f)
-    }
-}
-
-impl<T: DebugPrintable + ?Sized> DebugPrintable for &mut T {
-    fn fmt_debug(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        T::fmt_debug(self, f)
-    }
 }
 
 /// `debug!` から使用できる表示形式を解決するためのラッパー。

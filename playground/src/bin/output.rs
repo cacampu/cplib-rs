@@ -51,6 +51,12 @@ fn main() {
     debug!(directions);
     assert_eq!(directions.len(), 2);
     debug!(offset, values.len());
+    let path = vec![Vector([0_i64, 0]), Vector([-1, 2])];
+    debug!(path);
+    let rows = vec![vec![1, 2], vec![], vec![3]];
+    debug!(rows);
+    let fixed = [[1, 2], [3, 4]];
+    debug!(fixed);
     cplib_lang_io::debug(lines(&values));
     let mut evaluations = 0;
     debug!({

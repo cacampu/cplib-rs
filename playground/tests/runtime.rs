@@ -135,8 +135,10 @@ fn printable_output_and_debug_share_formats_without_moving_values() {
         let mut expected_stderr = String::new();
         if debug_enabled {
             expected_stderr.push_str(
-                "values: 3 -1 1\nseparated(&values, \";\"): 3;-1;1\n\
-                 x=1.2\ndirections: [Left, Right]\noffset: (4, 5), values.len(): 3\n3\n-1\n1\n\
+                "values: [3, -1, 1]\nseparated(&values, \";\"): 3;-1;1\n\
+                 x=1.2\ndirections: [Left, Right]\noffset: (4, 5), values.len(): 3\n\
+                 path: [(0, 0), (-1, 2)]\nrows: [[1, 2]\n[]\n[3]]\n\
+                 fixed: [[1, 2]\n[3, 4]]\n3\n-1\n1\n\
                  { evaluations += 1; Some(99) }: 99\n",
             );
         }

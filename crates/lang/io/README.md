@@ -155,7 +155,7 @@ io::flush();
 ```rust
 use io::{debug, separated};
 let a = vec![Some(1), None];
-debug!(a);                       // stderr に a: 1 -1 と改行
+debug!(a);                       // stderr に a: [1, -1] と改行
 debug!(separated(&a, ","));       // stderr に separated(&a, ","): 1,-1 と改行
 debug!("a={a:?}");               // 標準の書式指定
 io::debug(&a);                   // 関数版も同じ Printable の形式
@@ -164,6 +164,9 @@ io::debug(&a);                   // 関数版も同じ Printable の形式
 `debug!(v)` は `v: 値`、`debug!(v, n)` は `v: 値, n: 値` と表示する。
 `debug!` は `DebugPrintable`、`Printable`、標準の `Debug` の順に表示形式を選ぶ。
 `Vector` は `DebugPrintable` を実装しているので、たとえば `debug!(v)` は `v: (3, 4)` と表示する。
+`DebugPrintable` の要素を持つ配列・スライス・`Vec` は `[x, y]` と表示する。
+`Vec<Vector<i64, 2>>` は `[(0, 0), (-1, 2)]` のように表示される。
+配列や `Vec` を入れ子にした場合は、`[[1, 2]\n[3, 4]]` のように行間で改行する。
 たとえば `#[derive(Debug)]` を付けた独自型の `Vec` も `debug!(v)` で出力できる。
 実行プロセスに `CP_LOCAL=1` が設定されていると出力する。
 デバッグ出力だけ有効にする場合は `CPLIB_DEBUG=1` を使う。

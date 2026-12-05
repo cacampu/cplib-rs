@@ -1,6 +1,6 @@
 use std::fmt;
 
-use io::{Printable, display, lines, option_or, printable, separated};
+use io::{__DebugValue, Printable, display, lines, option_or, printable, separated};
 
 fn text(value: impl Printable) -> String {
     format!("{}", printable(value))
@@ -18,6 +18,14 @@ fn vectors_slices_arrays_tuples_and_options_compose() {
     assert_eq!(text(Vec::<i32>::new()), "");
     assert_eq!(text(()), "");
     assert_eq!(text(true), "true");
+}
+
+#[test]
+fn debug_printable_keeps_borrowed_rows_and_empty_collections_compact() {
+    let rows: [&[i32]; 3] = [&[1, 2], &[], &[3]];
+    assert_eq!(format!("{}", __DebugValue(&rows)), "[[1, 2]\n[]\n[3]]");
+    assert_eq!(format!("{}", __DebugValue(rows[0])), "[1, 2]");
+    assert_eq!(format!("{}", __DebugValue(&Vec::<i32>::new())), "[]");
 }
 
 #[test]
